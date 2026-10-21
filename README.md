@@ -4,6 +4,35 @@
 
 **Claude SEO is an open-source SEO analysis plugin for [Claude Code](https://claude.ai/claude-code).** It runs 25 sub-skills and 18 specialist agents in parallel across technical SEO, content quality (E-E-A-T), Schema.org markup, AI search optimization (GEO), local SEO, e-commerce, and international SEO. Every audit produces a prioritized action plan with testable recommendations grounded in primary-source guidance from Google.
 
+<!-- BEGIN version-pinning-notice (2026-10-21) -->
+## Version pinning: action needed
+
+> **Please address this soon.** This repository does not fully pin its versions.
+
+**What is missing here:**
+
+- **No exact Python version pinned** (only the range `requires-python = ">=3.10"`). There is no `.python-version`.
+- **Unpinned dependencies in `requirements.txt`** (17): `beautifulsoup4`, `requests`, `lxml`, `playwright`, `urllib3`, `trafilatura`, `htmldate`, `courlan` and 9 more.
+
+**Why this is a problem:** without exact pins, every fresh install resolves the *newest* versions available that day. The same commit can then behave differently on a laptop, in the Docker build and on the server, and a rebuild can break without any code change. Example: on 2026-10-21 a fresh install pulled `mcp` 2.x and broke several MCP servers because `mcp` was not pinned anywhere. Developer machines also differ from the servers (a developer PC runs Omarchy/Arch with Python 3.14 and Node 26; dev-playground, hd24devsrv, gptgateway and montage run Ubuntu 24.04 with Python 3.12; mdm, cma-dev and 10.24.241.50 run Ubuntu 26.04 with Python 3.14).
+
+**To do:**
+
+- [ ] Pin Python: `uv python pin <the target server's version>`, and commit `.python-version`.
+- [ ] Lock dependencies: `uv lock` and commit `uv.lock`, or pin every requirement with `==` (e.g. `uv pip compile requirements.in -o requirements.txt`).
+
+**Good practice for every HD24 repository:**
+
+- Commit lockfiles (`uv.lock`, `package-lock.json`) and treat pin changes like code changes: no silent upgrades.
+- Keep the pinned versions identical to the Docker base image (`FROM python:3.12-slim`, `FROM node:22-slim`) and the target server.
+- Tag every Docker base image with a version, never `latest`.
+- Test locally the way the server runs it: same Dockerfile/Compose and a local `.env`, not a native `python app.py`.
+- Test host scripts (apt, systemd, cron) in an `ubuntu:24.04` / `ubuntu:26.04` container that matches the target server.
+- A local test is a prerequisite, not proof: the final check happens on the target server via the approved deploy path (`pull_build_start_container.sh`).
+
+Remove this section once everything above is done.
+<!-- END version-pinning-notice -->
+
 [![CI](https://github.com/AgriciDaniel/claude-seo/actions/workflows/ci.yml/badge.svg)](https://github.com/AgriciDaniel/claude-seo/actions/workflows/ci.yml)
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-blue)](https://claude.ai/claude-code)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
